@@ -77,7 +77,6 @@ namespace PoeFormats {
             }
             public Type type;
             public string references;
-            public bool isEnum;
             public int offset;
             public string[] attributes;
             public string description;
@@ -281,7 +280,7 @@ namespace PoeFormats {
                     col.offset += offetAdjust;
                     if (col.type == Column.Type.rid && col.references != null && enums.ContainsKey(col.references)) {
                         col.type = Column.Type.Enum;
-                        offetAdjust -= 12;
+                        if(!col.array) offetAdjust -= 12;
                     }
                 }
             }
@@ -376,8 +375,8 @@ namespace PoeFormats {
                             }
                             string column = token.Substring(0, token.Length - 1);
                             string columnType = r.GetNextToken();
-                            bool isEnum = enums.ContainsKey(columnType[0] == '[' ? columnType.Substring(1, columnType.Length - 2) : columnType);
-                            currentColumn = new Column(column, columnType, table, offset, isEnum);
+                            //bool isEnum = enums.ContainsKey(columnType[0] == '[' ? columnType.Substring(1, columnType.Length - 2) : columnType);
+                            currentColumn = new Column(column, columnType, table, offset, false);
                             if (nextDescription != null) {
                                 currentColumn.description = nextDescription;
                                 nextDescription = null;
@@ -404,6 +403,10 @@ namespace PoeFormats {
                         columns.Add(currentColumn);
                         offset += currentColumn.Size();
                     }
+                    if (enums.ContainsKey(table)) {
+                        enums.Remove(table);
+                        enums.Remove(table.ToLower());
+                    }
                     tables[table] = new Table(file, table, columns.ToArray(), attributes.ToArray());
                     lowerToTitleCase[table.ToLower()] = table;
                     //schema[table.ToLower()] = schema[table];
@@ -421,8 +424,10 @@ namespace PoeFormats {
                         enumValues.Add(token);
                         token = r.GetNextToken();
                     }
-                    enums[enumName] = new Enumeration() { name = enumName, file = file, indexing = indexing, values = enumValues.ToArray() };
-                    lowerToTitleCase[enumName.ToLower()] = enumName;
+                    if(!tables.ContainsKey(enumName)) {
+                        enums[enumName] = new Enumeration() { name = enumName, file = file, indexing = indexing, values = enumValues.ToArray() };
+                        lowerToTitleCase[enumName.ToLower()] = enumName;
+                    }
 
                 }
 
@@ -528,7 +533,7 @@ namespace PoeFormats {
         }
 
         
-        HashSet<string> reserved = new HashSet<string>() { "Object", "Override", "Event", "Double", "Class", "String" };
+        HashSet<string> reserved = new HashSet<string>() { "Object", "Override", "Event", "Double", "Class", "String", "Base" };
 
         public void GenerateGetAllMethod(string datFolder) {
             var datClassNames = new Dictionary<string, string>();
@@ -553,7 +558,7 @@ namespace PoeFormats {
             return classNames[tableNameLower];
         }
 
-        public void GenerateCode(string datFolder, string codePath) {
+        public void GenerateCode(string codePath) {
             Dictionary<string, string> datClassNames = new Dictionary<string, string>();
             foreach(string line in File.ReadAllLines(@"F:\Extracted\PathOfExile\datclassnames.txt")) {
                 string[] words = line.Split();
@@ -581,6 +586,7 @@ namespace PoeFormats {
                         }
                         if(columnName.Length > 1 && char.IsUpper(columnName[0]) && !char.IsUpper(columnName[1]) && !reserved.Contains(columnName)) 
                             columnName = char.ToLower(columnName[0]) + columnName.Substring(1);
+                        
                         switch (column.type) {
                             case Column.Type.@bool:
                                 WriteVariable(columnName, "Bool",   w, readLines); break;

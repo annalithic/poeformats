@@ -21,6 +21,8 @@ namespace PoeFormats {
             basePath = gamePath;
             //basePath = path.Contains("\\Art\\") ? path.Substring(0, path.IndexOf("\\Art\\") + 1) : path.Substring(0, path.IndexOf("\\art\\") + 1);
 
+            
+
             using (TextReader r = new StreamReader(File.OpenRead(Path.Combine(basePath, path)), System.Text.Encoding.Unicode)) {
                 version = r.ReadValueInt();
                 string line = r.ReadLine();
@@ -29,11 +31,15 @@ namespace PoeFormats {
                 tileMeshRoot = r.ReadValueString();
                 if(r.Peek() == 'G')
                     groundMask = r.ReadValueString();
+
                 materials = new string[r.ReadValueInt()];
                 for(int i = 0; i < materials.Length; i++) {
                     materials[i] = r.ReadLine().Trim('\t', '"');
                 }
-                if(materials.Length > 0) {
+                if (r.Peek() == 'M') { //MaterialSlots
+                    int materialSlotCount = r.ReadValueInt();
+                    for (int i = 0; i < materialSlotCount; i++) r.ReadLine();
+                } if (materials.Length > 0) {
                     r.ReadLine();
                     subtileMaterialIndices = new int[sizeX * sizeY][];
                     for (int i = 0; i < sizeX * sizeY; i++) {

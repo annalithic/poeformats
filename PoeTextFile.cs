@@ -40,11 +40,13 @@ namespace PoeFormats {
                 keys.Add(key); values.Add(value);
             }
         }
-        Dictionary<string, Block> blocks;
+        public Dictionary<string, Block> blocks;
+        Dictionary<string, Block> clientBlocks; //for new animated object
+        bool inClientBlock;
 
         public List<(string, string)> AocGetSockets() {
             List<(string, string)> sockets = new List<(string, string)>();
-            if (blocks.TryGetValue("ClientAnimationController", out Block block)) {
+            if (clientBlocks.TryGetValue("ClientAnimationController", out Block block)) {
                 string socket = null;
                 for(int i = 0; i < block.keys.Count; i++) {
                     string key = block.keys[i];
@@ -83,6 +85,11 @@ namespace PoeFormats {
             return new Block();
         }
 
+        public Block GetClientBlock(string block) {
+            if (clientBlocks.ContainsKey(block)) return clientBlocks[block];
+            return new Block();
+        }
+
         public bool TryGetBlock(string blockName, out Block block) {
             if (blocks.ContainsKey(blockName)) {
                 block = blocks[blockName];
@@ -98,6 +105,13 @@ namespace PoeFormats {
             int i = blocks[block].keys.LastIndexOf(value);
             if (i == -1) return null;
             return blocks[block].values[i];
+        }
+
+        public string GetClient(string block, string value) {
+            if (!clientBlocks.ContainsKey(block)) return null;
+            int i = clientBlocks[block].keys.LastIndexOf(value);
+            if (i == -1) return null;
+            return clientBlocks[block].values[i];
         }
 
 
@@ -121,26 +135,25 @@ namespace PoeFormats {
             }
         }
 
-        public PoeTextFile(string baseFolder, string path) {
+        public PoeTextFile(string path) {
 
             this.path = path;
             blocks = new Dictionary<string, Block>();
             blocks["NULL"] = new Block();
 
-            ReadFile(baseFolder, path);
+            ReadFile(path);
         }
 
 
-        void ReadFile(string baseFolder, string path) {
-            if (!File.Exists(Path.Combine(baseFolder, path))) {
-                //Console.WriteLine(path + " DOES NOT EXIST");
-                return;
-            }
+        void ReadFile(string path) {
+            if (!GameDirectory.TryGetPath(path, out string filePath)) return;
+
+
+            TextReader reader = new StreamReader(File.OpenRead(filePath));
+            //Console.WriteLine(path);
 
             string currentBlock = "NULL";
-
-            TextReader reader = new StreamReader(File.OpenRead(Path.Combine(baseFolder, path)));
-            //Console.WriteLine(path);
+            inClientBlock = false;
 
             string token = GetNextToken(reader);
             string prevToken = token;
@@ -154,16 +167,27 @@ namespace PoeFormats {
                     blocks[currentBlock].Add(token, value);
                     //read parents immediately, so values are overwritten?
                     if (token == "extends" && value != "nothing") {
-                        ReadFile(baseFolder, value + Path.GetExtension(path));
+                        ReadFile(value + Path.GetExtension(path));
                     }
                 } else if (token == "=") {
                     string value = GetNextToken(reader);
-                    blocks[currentBlock].Add(prevToken, value);
+                    if(inClientBlock) clientBlocks[currentBlock].Add(prevToken, value);
+                    else blocks[currentBlock].Add(prevToken, value);
                 } else if (token == "{") {
                     currentBlock = prevToken;
-                    if (!blocks.ContainsKey(prevToken)) blocks[prevToken] = new Block();
+                    if (inClientBlock) {
+                        if (!clientBlocks.ContainsKey(prevToken)) clientBlocks[prevToken] = new Block();
+                    } else {
+                        if (!blocks.ContainsKey(prevToken)) blocks[prevToken] = new Block();
+                    }
                 } else if (token == "}") {
+                    if (inClientBlock && currentBlock == "NULL") inClientBlock = false;
                     currentBlock = "NULL";
+                } else if (token == "client" && currentBlock == "NULL") {
+                    inClientBlock = true;
+                    clientBlocks = new Dictionary<string, Block>();
+                    clientBlocks["NULL"] = new Block();
+                    GetNextToken(reader);
                 }
 
 
@@ -172,6 +196,11 @@ namespace PoeFormats {
                 token = GetNextToken(reader);
             }
             reader.Close();
+
+            if(clientBlocks == null && File.Exists(filePath + "c")) {
+                PoeTextFile clientFile = new PoeTextFile(path + "c");
+                clientBlocks = clientFile.blocks;
+            }
 
 
         }

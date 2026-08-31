@@ -7,11 +7,9 @@ namespace PoeFormats {
     public class Ggpk {
         int version;
         long offset1;
-        long offset2;
         Chunk root;
 
-        class Chunk {
-        }
+        class Chunk { }
 
         class ChunkDirectory : Chunk {
             public string name;
@@ -45,7 +43,7 @@ namespace PoeFormats {
                 name = path + '/' + System.Text.Encoding.Unicode.GetString(r.ReadBytes(nameLength * 2 - 2)); r.Seek(2);
                 dataOffset = r.BaseStream.Position;
                 dataLength = chunkSize - 12 - 32 - nameLength * 2;
-                string exportPath = @"E:\Extracted\PathOfExile2\0.3.0.Preload" + name;
+                string exportPath = @"E:\Extracted\PathOfExile\OLD\0.8.8\Extract\" + name;
                 if(!Directory.Exists(Path.GetDirectoryName(exportPath))) Directory.CreateDirectory(Path.GetDirectoryName(exportPath));
                 File.WriteAllBytes(exportPath, r.ReadBytes(dataLength));
             }
@@ -66,16 +64,11 @@ namespace PoeFormats {
         }
 
         public Ggpk(string path) {
-
             using (BinaryReader r = new BinaryReader(File.OpenRead(path))) {
-                {
-                    int headerLength = r.ReadInt32();
-                    if (r.ReadInt32() != 1263552327) return;
-                    version = r.ReadInt32();
-                    offset1 = r.ReadInt64();
-                }
-
-
+                int headerLength = r.ReadInt32();
+                if (r.ReadInt32() != 1263552327) return;
+                version = r.ReadInt32();
+                offset1 = r.ReadInt64();
                 r.BaseStream.Seek(offset1, SeekOrigin.Begin);
                 root = ReadChunk(r, "");
             }
