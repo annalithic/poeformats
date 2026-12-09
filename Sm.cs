@@ -24,6 +24,7 @@ namespace PoeFormats {
                     materials[i] = words[0].Trim('"');
                     materialCounts[i] = int.Parse(words[1]);
                 }
+                if(version > 4)
                 bbox = r.ReadValueBbox("BoundingBox");
             }
         }

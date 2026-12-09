@@ -54,6 +54,8 @@ namespace PoeFormats {
                 bbox = r.ReadBBox();
                 if (version == 9) {
                     Read(r);
+                    //TODO NEW DOLM VERSION ENDING
+                    
                     for (int i = 0; i < shapeCount; i++) {
                         shapeNameIndex[i] = r.ReadInt32();
                         shapeMatIndex[i] = r.ReadInt32();

@@ -197,7 +197,7 @@ namespace PoeFormats {
             }
             reader.Close();
 
-            if(clientBlocks == null && File.Exists(filePath + "c")) {
+            if(File.Exists(filePath + "c")) {
                 PoeTextFile clientFile = new PoeTextFile(path + "c");
                 clientBlocks = clientFile.blocks;
             }

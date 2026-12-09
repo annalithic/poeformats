@@ -153,6 +153,8 @@ namespace PoeFormats {
         public PoeMesh[] meshes;
         public int shapeCount;
         public int vertexFormat;
+        public byte unk1;
+        public short unk2;
 
         public PoeModel() { }
 
@@ -167,7 +169,9 @@ namespace PoeFormats {
             meshes = new PoeMesh[r.ReadByte()];
             shapeCount = r.ReadUInt16();
             vertexFormat = r.ReadByte();
-            r.Seek(3);
+            //r.Seek(3);
+            unk1 = r.ReadByte();
+            unk2 = r.ReadInt16();
             for (int i = 0; i < meshes.Length; i++) {
                 meshes[i] = new PoeMesh(r.ReadInt32(), r.ReadInt32(), shapeCount);
             }
@@ -176,9 +180,11 @@ namespace PoeFormats {
             }
 
             //what?
-            if (modelVersion == 4) {
-                for (int i = 0; i < meshes.Length; i++)
+            if (modelVersion >= 4) {
+                for (int i = 0; i < meshes.Length; i++) {
                     r.ReadInt32(); //UNK COUNT???
+                    if (modelVersion >= 6) r.ReadInt32();
+                }   
             }
         }
     }
