@@ -147,7 +147,7 @@ namespace PoeFormats {
 
         void ReadFile(string path) {
             if (!GameDirectory.TryGetPath(path, out string filePath)) return;
-
+            Console.WriteLine("READING TEXT FILE " + filePath);
 
             TextReader reader = new StreamReader(File.OpenRead(filePath));
             //Console.WriteLine(path);
@@ -171,12 +171,21 @@ namespace PoeFormats {
                     }
                 } else if (token == "=") {
                     string value = GetNextToken(reader);
+                    if(value == "{") {
+                        string next = GetNextToken(reader);
+                        while(next != "}") {
+                            value = value + " " + next;
+                            next = GetNextToken(reader);
+                        }
+                        value = value + " }";
+                    }
                     if(inClientBlock) clientBlocks[currentBlock].Add(prevToken, value);
                     else blocks[currentBlock].Add(prevToken, value);
                 } else if (token == "{") {
                     currentBlock = prevToken;
                     if (inClientBlock) {
-                        if (!clientBlocks.ContainsKey(prevToken)) clientBlocks[prevToken] = new Block();
+                        if (!clientBlocks.ContainsKey(prevToken)) 
+                            clientBlocks[prevToken] = new Block();
                     } else {
                         if (!blocks.ContainsKey(prevToken)) blocks[prevToken] = new Block();
                     }
@@ -185,8 +194,10 @@ namespace PoeFormats {
                     currentBlock = "NULL";
                 } else if (token == "client" && currentBlock == "NULL") {
                     inClientBlock = true;
-                    clientBlocks = new Dictionary<string, Block>();
-                    clientBlocks["NULL"] = new Block();
+                    if(clientBlocks == null) {
+                        clientBlocks = new Dictionary<string, Block>();
+                        clientBlocks["NULL"] = new Block();
+                    }
                     GetNextToken(reader);
                 }
 
@@ -212,6 +223,16 @@ namespace PoeFormats {
             if (reader.Peek() == -1) return null;
             int c = reader.Read();
 
+            //multi line single quote block
+            if(c == '\'') {
+                while(reader.Peek() != '\'') {
+                    c = reader.Read();
+                    s.Append((char)c);
+                }
+                reader.Read();
+                return s.ToString();
+            }
+
             //single line comment
             if (c == '/' && ((char)reader.Peek()) == '/') {
                 reader.ReadLine();
@@ -234,6 +255,14 @@ namespace PoeFormats {
             do {
                 s.Append((char)c);
                 c = reader.Read();
+                
+                //functions
+                //if(c == '(') {
+                //    while (c != ')') {
+                //        s.Append((char)c);
+                //        c = reader.Read();
+                //    }
+                //}
             } while (!char.IsWhiteSpace((char)c) && c != -1);
             return s.ToString();
         }

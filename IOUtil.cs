@@ -57,7 +57,11 @@ namespace PoeFormats.Util {
         }
 
         public static string ReadValueString(this TextReader r, string assertVal) {
-            var words = r.ReadLine().SplitQuotes();
+            //bullshit special case for a .act that starts with a blank line
+            string line = r.ReadLine();
+            if(line.Length == 0) line = r.ReadLine();
+
+            var words = line.SplitQuotes();
             if (words[0] != assertVal) Console.WriteLine($"ASSERTION FAILED {words[0]} != {assertVal}");
             return words[words.Length - 1].Trim('"');
         }
