@@ -153,7 +153,7 @@ namespace PoeFormats {
             }
         }
 
-        public IEnumerable<string> GetTiles(string gamePath) {
+        public IEnumerable<string> GetTiles() {
             if(tileSet == null) return new string[0];
 
             string tstPath = path.Replace(Path.GetFileName(path), tileSet);
@@ -173,13 +173,13 @@ namespace PoeFormats {
 
         }
 
-        public IEnumerable<string> GetTileGeometries(string gamePath) { 
-            var tiles = GetTiles(gamePath);
+        public IEnumerable<string> GetTileGeometries() { 
+            var tiles = GetTiles();
 
             HashSet<string> tileGeometries = new HashSet<string>();
 
             foreach (string tdtPath in tiles) {
-               Tdt.ReadTileGeometry(gamePath, tdtPath, tileGeometries);
+               Tdt.ReadTileGeometry(tdtPath, tileGeometries);
             }
             return tileGeometries;
 

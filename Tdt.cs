@@ -97,9 +97,9 @@ namespace PoeFormats {
             return str;
         }
 
-        public void ReadTileGeometry(string gamePath, HashSet<string> geometries) {
+        public void ReadTileGeometry(HashSet<string> geometries) {
 
-            if (inherits != null && inherits.Length > 0) ReadTileGeometry(gamePath, inherits, geometries);
+            if (inherits != null && inherits.Length > 0) ReadTileGeometry(inherits, geometries);
 
             if (tgt != null) {
                 //TODO tdt that extends tdt dont work
@@ -110,12 +110,11 @@ namespace PoeFormats {
             }
         }
 
-        public static void ReadTileGeometry(string gamePath, string tdtPath, HashSet<string> geometries) {
-            string fullPath = Path.Combine(gamePath, tdtPath.ToLower());
+        public static void ReadTileGeometry(string tdtPath, HashSet<string> geometries) {
 
-            Tdt tdt = new Tdt(fullPath);
+            Tdt tdt = new Tdt(GameDirectory.GetPath(tdtPath));
 
-            if (tdt.inherits != null && tdt.inherits.Length > 0) ReadTileGeometry(gamePath, tdt.inherits, geometries);
+            if (tdt.inherits != null && tdt.inherits.Length > 0) ReadTileGeometry(tdt.inherits, geometries);
 
             if (tdt.tgt != null) {
                 //TODO tdt that extends tdt dont work

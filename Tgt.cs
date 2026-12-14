@@ -6,7 +6,6 @@ using System.Collections.Generic;
 namespace PoeFormats {
     public class Tgt {
         public string filename;
-        string basePath;
         public int version;
         public int sizeX, sizeY;
         public string tileMeshRoot;
@@ -16,14 +15,13 @@ namespace PoeFormats {
 
 
 
-        public Tgt(string gamePath, string path) {
+        public Tgt(string path) {
             filename = Path.GetFileNameWithoutExtension(path);
-            basePath = gamePath;
             //basePath = path.Contains("\\Art\\") ? path.Substring(0, path.IndexOf("\\Art\\") + 1) : path.Substring(0, path.IndexOf("\\art\\") + 1);
 
             
 
-            using (TextReader r = new StreamReader(File.OpenRead(Path.Combine(basePath, path)), System.Text.Encoding.Unicode)) {
+            using (TextReader r = new StreamReader(File.OpenRead(GameDirectory.GetPath(path)), System.Text.Encoding.Unicode)) {
                 version = r.ReadValueInt();
                 string line = r.ReadLine();
                 if (line.StartsWith("SourceScene")) line = r.ReadLine();
@@ -71,8 +69,9 @@ namespace PoeFormats {
         }
 
         public string GetTgmPath(int x, int y) {
-            if (sizeX == 1 && sizeY == 1) return Path.Combine(basePath, tileMeshRoot) + ".tgm";
-            return Path.Combine(basePath, tileMeshRoot) + $"_c{x + 1}r{y + 1}.tgm";
+            return GameDirectory.GetPath(tileMeshRoot + ".tgm");
+            //if (sizeX == 1 && sizeY == 1) return GameDirectory.GetPath(tileMeshRoot + ".tgm");
+            //return GameDirectory.GetPath(tileMeshRoot + $"_c{x + 1}r{y + 1}.tgm") ;
         }
 
         public string[] GetSubtileMaterials(int x, int y) {

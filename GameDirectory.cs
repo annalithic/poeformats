@@ -37,7 +37,7 @@ namespace PoeFormats {
             GameDirectory.game = game;
             if (game == 1) {
                 folders = new string[] { 
-                    @"C:/Extracted/PathOfExile/3.30",
+                    @"E:/Extracted/PathOfExile/3.30",
                     @"E:/Extracted/PathOfExile/3.29.0",
                     @"E:/Extracted/PathOfExile/3.28.0",
                 };
@@ -48,10 +48,11 @@ namespace PoeFormats {
                 };
             } else {
                 folders = new string[] {
-                    @"C:/Extracted/PathOfExile/0.5.5f",
-                    @"C:/Extracted/PathOfExile/0.5.5",
-                    @"C:/Extracted/PathOfExile/0.5.4f",
-                    @"C:/Extracted/PathOfExile/0.5.0",
+                    @"C:/Extracted/PathOfExile/1.0.0",
+                    @"E:/Extracted/PathOfExile/0.5.5f",
+                    @"E:/Extracted/PathOfExile/0.5.5",
+                    @"E:/Extracted/PathOfExile/0.5.4f",
+                    @"E:/Extracted/PathOfExile/0.5.0",
                     @"E:/Extracted/PathOfExile/0.4.0",
                     @"E:/Extracted/PathOfExile/0.3.0",
                     @"E:/Extracted/PathOfExile/0.2.0",
@@ -59,6 +60,7 @@ namespace PoeFormats {
                 };
 
                 filelists = new string[] {
+                    @"E:\Extracted\PathOfExile\_FILES\1.0.0.txt",
                     @"E:\Extracted\PathOfExile\_FILES\0.5.5f.txt",
                     @"E:\Extracted\PathOfExile\_FILES\0.5.5.txt",
                     @"E:\Extracted\PathOfExile\_FILES\0.5.4f.txt",

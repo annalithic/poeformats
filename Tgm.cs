@@ -38,8 +38,17 @@ namespace PoeFormats {
         public PoeModel groundModel;
         public TgmModelExtraData[] groundExtraData;
 
+
+
         int col = 0;
         int row = 0;
+
+        //version 15 only
+        //public class Subtile {
+        //    public (int triStart, int triLength)[] shapes;
+        //    public (int triStart, int triLength)[] groundShapes;
+        //}
+        //public Subtile[] subtiles;
 
         public Tgm(string path) {
             filename = Path.GetFileNameWithoutExtension(path);
@@ -64,50 +73,59 @@ namespace PoeFormats {
                 //    return;
                 //}
 
-                bBox = r.ReadBBox();
+                if (version >= 15) {
 
-                if(version >= 9) {
-                    unk1 = r.ReadInt16();
-                    unk2 = r.ReadInt16();
-                    unk3 = r.ReadInt16();
-                    model = new PoeModel(r);
-
-                    //if (version == 14) r.Seek(4 * model.meshes.Length);
-
-                    modelExtraData = new TgmModelExtraData[model.shapeCount];
-                    for (int i = 0; i < model.shapeCount; i++) {
-                        modelExtraData[i] = new TgmModelExtraData(r, version, true);
-                    }
-
-                    groundModel = new PoeModel(r);
 
                 } else {
-                    model = new PoeModel();
-                    model.shapeCount = 1;
-                    int shapeCount = r.ReadUInt16();
-                    int vertCount = r.ReadInt32();
-                    int triCount = r.ReadInt32();
-                    PoeMesh mesh = new PoeMesh(triCount, vertCount, shapeCount);
-                    r.Seek(12); //ground, tail data
-                    if (version == 8) r.Seek(4);
-                    for(int i = 0; i < shapeCount; i++) {
-                        if(version > 2) r.Seek(2);
-                        r.ReadBBox();
-                        mesh.shapeOffsets[i] = r.ReadInt32();
-                        mesh.shapeLengths[i] = r.ReadInt32();
+                    bBox = r.ReadBBox();
+
+
+
+                    if (version >= 9) {
+                        unk1 = r.ReadInt16();
+                        unk2 = r.ReadInt16();
+                        unk3 = r.ReadInt16();
+                        model = new PoeModel(r);
+
+                        //if (version == 14) r.Seek(4 * model.meshes.Length);
+
+                        modelExtraData = new TgmModelExtraData[model.shapeCount];
+                        for (int i = 0; i < model.shapeCount; i++) {
+                            modelExtraData[i] = new TgmModelExtraData(r, version, true);
+                        }
+
+                        groundModel = new PoeModel(r);
+
+                    } else {
+                        model = new PoeModel();
+                        model.shapeCount = 1;
+                        int shapeCount = r.ReadUInt16();
+                        int vertCount = r.ReadInt32();
+                        int triCount = r.ReadInt32();
+                        PoeMesh mesh = new PoeMesh(triCount, vertCount, shapeCount);
+                        r.Seek(12); //ground, tail data
+                        if (version == 8) r.Seek(4);
+                        for (int i = 0; i < shapeCount; i++) {
+                            if (version > 2) r.Seek(2);
+                            r.ReadBBox();
+                            mesh.shapeOffsets[i] = r.ReadInt32();
+                            mesh.shapeLengths[i] = r.ReadInt32();
+                        }
+                        for (int i = 0; i < vertCount; i++) {
+                            mesh.verts[i * 3] = r.ReadSingle();
+                            mesh.verts[i * 3 + 1] = r.ReadSingle();
+                            mesh.verts[i * 3 + 2] = r.ReadSingle();
+                            r.Seek(8);
+                            mesh.uvs[i * 2] = r.ReadUInt16();
+                            mesh.uvs[i * 2 + 1] = r.ReadUInt16();
+                        }
+                        if (vertCount > 65535) for (int i = 0; i < mesh.idx.Length; i++) mesh.idx[i] = r.ReadInt32();
+                        else for (int i = 0; i < mesh.idx.Length; i++) mesh.idx[i] = r.ReadUInt16();
+                        model.meshes = new PoeMesh[1] { mesh };
                     }
-                    for(int i = 0; i < vertCount; i++) {
-                        mesh.verts[i * 3] = r.ReadSingle();
-                        mesh.verts[i * 3 + 1] = r.ReadSingle();
-                        mesh.verts[i * 3 + 2] = r.ReadSingle();
-                        r.Seek(8);
-                        mesh.uvs[i * 2] = r.ReadUInt16();
-                        mesh.uvs[i * 2 + 1] = r.ReadUInt16();
-                    }
-                    if (vertCount > 65535) for (int i = 0; i < mesh.idx.Length; i++) mesh.idx[i] = r.ReadInt32();
-                    else for (int i = 0; i < mesh.idx.Length; i++) mesh.idx[i] = r.ReadUInt16();
-                    model.meshes = new PoeMesh[1] { mesh };
                 }
+
+                
 
                 //groundExtraData = new TgmModelExtraData[model.meshCount];
                 //for (int i = 0; i < model.meshCount; i++) {
